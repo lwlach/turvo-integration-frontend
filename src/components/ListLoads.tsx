@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Load, LoadFilters, Pagination, STATUS_VALUES } from '../types';
 import { loadService } from '../api/loadService';
 
@@ -13,11 +13,7 @@ const ListLoads: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
 
-  useEffect(() => {
-    fetchLoads();
-  }, [filters]);
-
-  const fetchLoads = async () => {
+  const fetchLoads = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -29,7 +25,11 @@ const ListLoads: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
+
+  useEffect(() => {
+    fetchLoads();
+  }, [fetchLoads]);
 
   const handleFilterChange = (field: keyof LoadFilters, value: string | number | boolean | undefined) => {
     setFilters({ ...filters, [field]: value, page: 1 }); // Reset to page 1 when filters change
